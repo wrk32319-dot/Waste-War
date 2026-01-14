@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>เกมแยกขยะ</title>
+<style>
+body{
+  font-family:sans-serif;
+  text-align:center;
+  background:#f2f2f2;
+}
+#item{font-size:80px;margin-top:20px;}
+#name{font-size:22px;margin-bottom:15px;}
+button{
+  padding:12px;
+  margin:5px;
+  font-size:18px;
+  border:none;
+  border-radius:12px;
+  color:white;
+}
+.recycle{background:#f4c430;}
+.general{background:#1e90ff;}
+.wet{background:#32cd32;}
+.danger{background:#ff4d4d;}
+</style>
+</head>
+
+<body>
+
+<h2>เกมแยกขยะ 4 ประเภท</h2>
+<p id="timer">เวลา 120 วินาที</p>
+
+<div id="item"></div>
+<div id="name"></div>
+
+<button class="recycle" onclick="choose('รีไซเคิล')">ขยะรีไซเคิล</button>
+<button class="general" onclick="choose('ทั่วไป')">ขยะทั่วไป</button>
+<button class="wet" onclick="choose('เปียก')">ขยะเปียก</button>
+<button class="danger" onclick="choose('อันตราย')">ขยะอันตราย</button>
+
+<p id="result"></p>
+
+<script>
+const items = [
+/* รีไซเคิล (8) */
+{e:"🫙",n:"ขวดแก้ว",t:"รีไซเคิล"},
+{e:"🥫",n:"กระป๋องอะลูมิเนียม",t:"รีไซเคิล"},
+{e:"📄",n:"กระดาษ",t:"รีไซเคิล"},
+{e:"📰",n:"หนังสือพิมพ์",t:"รีไซเคิล"},
+{e:"📚",n:"หนังสือเก่า",t:"รีไซเคิล"},
+{e:"🧃",n:"กล่องน้ำผลไม้",t:"รีไซเคิล"},
+{e:"📦",n:"กล่องกระดาษลัง",t:"รีไซเคิล"},
+{e:"🧴",n:"ขวดแชมพู",t:"รีไซเคิล"},
+
+/* ทั่วไป (9) */
+{e:"🧻",n:"กระดาษทิชชู่ใช้แล้ว",t:"ทั่วไป"},
+{e:"🍬",n:"ซองขนม",t:"ทั่วไป"},
+{e:"🧹",n:"ไม้กวาดเก่า",t:"ทั่วไป"},
+{e:"🥿",n:"รองเท้าเก่า",t:"ทั่วไป"},
+{e:"🎈",n:"ลูกโป่ง",t:"ทั่วไป"},
+{e:"🪑",n:"เก้าอี้ชำรุด",t:"ทั่วไป"},
+{e:"🧢",n:"หมวกเก่า",t:"ทั่วไป"},
+{e:"🧸",n:"ตุ๊กตาเก่า",t:"ทั่วไป"},
+{e:"✂️",n:"กรรไกร",t:"ทั่วไป"},
+
+/* เปียก (12) */
+{e:"🍌",n:"เปลือกกล้วย",t:"เปียก"},
+{e:"🍎",n:"เปลือกแอปเปิล",t:"เปียก"},
+{e:"🍚",n:"ข้าวเหลือ",t:"เปียก"},
+{e:"🥦",n:"เศษผัก",t:"เปียก"},
+{e:"🍗",n:"กระดูกไก่",t:"เปียก"},
+{e:"🍉",n:"เปลือกแตงโม",t:"เปียก"},
+{e:"🥭",n:"เปลือกมะม่วง",t:"เปียก"},
+{e:"🍞",n:"ขนมปังเสีย",t:"เปียก"},
+{e:"🥚",n:"เปลือกไข่",t:"เปียก"},
+{e:"🍩",n:"โดนัทเหลือ",t:"เปียก"},
+{e:"🍂",n:"ใบไม้แห้ง",t:"เปียก"},
+{e:"💐",n:"ดอกไม้สดที่เหี่ยวแล้ว",t:"เปียก"},
+
+/* อันตราย (11) */
+{e:"🪫",n:"แบตเตอรี่ที่ใช้แล้ว",t:"อันตราย"},
+{e:"💉",n:"เข็มฉีดยาที่ใช้แล้ว",t:"อันตราย"},
+{e:"💊",n:"ยาหมดอายุ",t:"อันตราย"},
+{e:"🩹",n:"พลาสเตอร์ปิดแผลที่ใช้แล้ว",t:"อันตราย"},
+{e:"🧯",n:"ถังดับเพลิงหมดอายุ",t:"อันตราย"},
+{e:"☠️",n:"สารพิษ",t:"อันตราย"},
+{e:"🔌",n:"ปลั๊กไฟชำรุด",t:"อันตราย"},
+{e:"💡",n:"หลอดไฟที่ใช้แล้ว",t:"อันตราย"},
+{e:"📱",n:"โทรศัพท์มือถือเก่า/เสีย",t:"อันตราย"},
+{e:"📷",n:"กล้องถ่ายรูปเก่า/เสีย",t:"อันตราย"},
+{e:"🔦",n:"ไฟฉาย",t:"อันตราย"}
+];
+
+let i=0, score=0, time=120;
+items.sort(()=>Math.random()-0.5);
+
+setInterval(()=>{
+  time--;
+  document.getElementById("timer").innerText="เวลา "+time+" วินาที";
+  if(time<=0) end();
+},1000);
+
+show();
+function show(){
+  document.getElementById("item").innerText=items[i].e;
+  document.getElementById("name").innerText=items[i].n;
+}
+
+function choose(t){
+  if(items[i].t===t) score++;
+  i++;
+  if(i>=items.length) end();
+  else show();
+}
+
+function end(){
+  document.getElementById("result").innerHTML =
+   score>=29 ? "🎉 ชนะ! "+score+"/40" : "❌ แพ้ "+score+"/40";
+}
+</script>
+
+</body>
+</html>
